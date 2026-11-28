@@ -185,13 +185,14 @@ function wk(t,n,c){const r=document.createElement('div');r.className='wk';r.data
 $('#cp').append(sc('CRAFTING',[['Your recipe','Describe how this weapon is crafted.','burst']]));
 $('#aw').onclick=()=>$('#wl').append(wk('New perk',1,PC[0]));
 const stars=$('#stars');for(let i=1;i<=5;i++){const e=document.createElementNS('http://www.w3.org/2000/svg','svg');e.setAttribute('viewBox','0 0 24 24');e.innerHTML='<path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.7 5.6 21.2 7 14l-5.3-5 7.2-.9z"/>';e.onclick=()=>[...stars.children].forEach((c,k)=>c.style.opacity=k<i?1:.3);stars.append(e)}
-function pick(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>rd(i.files[0],cb);i.click()}
-function rd(f,cb){if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)}
+const FI=document.createElement('input');FI.type='file';FI.accept='image/*';FI.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';document.body.append(FI);
+function pick(cb){FI.value='';FI.onchange=()=>{const f=FI.files&&FI.files[0];if(f)rd(f,cb)};FI.click()}
+function rd(f,cb){if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result);r.onerror=()=>alert('Could not read that image, try another one.');r.readAsDataURL(f)}
 const H={x:0,y:0,s:1},hm=$('#him'),hi=$('#hi');
 const ap=()=>hm.style.transform=`translate(${H.x}px,${H.y}px) scale(${H.s})`;
 function setImg(u,h){const i=new Image();i.onload=()=>{const k=Math.min(960/i.width,956/i.height),w=i.width*k,h=i.height*k;hm.style.width=w+'px';hm.style.height=h+'px';hm.style.left=(960-w)/2+'px';hm.style.top=(956-h)+'px';hm.src=u;hm.style.display='block';$('#ph').style.display='none';H.x=H.y=0;H.s=1;if(h)Object.assign(H,h);$('#hx').style.display='grid';ap()};i.src=u}
 $('#ph').onclick=()=>pick(setImg);function rmImg(){hm.style.display='none';hm.removeAttribute('src');$('#ph').style.display='grid';$('#hx').style.display='none'}$('#hx').onclick=rmImg;
-hi.ondragover=e=>e.preventDefault();hi.ondrop=e=>{e.preventDefault();rd(e.dataTransfer.files[0],setImg)};
+['dragenter','dragover'].forEach(v=>document.addEventListener(v,e=>e.preventDefault()));document.addEventListener('drop',e=>{e.preventDefault();const dt=e.dataTransfer;let f=dt&&dt.files&&dt.files[0];if(!f&&dt&&dt.items)for(const it of dt.items)if(it.kind==='file'){f=it.getAsFile();break}if(f&&/^image\//.test(f.type||'image/'))rd(f,setImg)});
 let dr;hi.onpointerdown=e=>{if(hm.style.display!=='block')return;dr={x:e.clientX,y:e.clientY,hx:H.x,hy:H.y};hi.setPointerCapture(e.pointerId)};
 hi.onpointermove=e=>{if(!dr)return;H.x=dr.hx+(e.clientX-dr.x)/K;H.y=dr.hy+(e.clientY-dr.y)/K;ap()};hi.onpointerup=()=>dr=null;
 hi.addEventListener('wheel',e=>{if(hm.style.display!=='block')return;e.preventDefault();H.s=Math.min(4,Math.max(.2,H.s*(e.deltaY<0?1.06:.94)));ap()},{passive:false});
